@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Frigate and GMF 140</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; background: #fff; color: #222; padding: 0; }
+
+  #wrap { max-width: 100%; margin: 0 auto; }
+
+  /* ── Heading ── */
+  #title {
+    font-size: 26px; font-weight: 700; color: #36332f;
+    padding-bottom: 10px; margin-bottom: 14px; border-bottom: 3px solid #c8441f;
+  }
+
+  /* ── Tabs ── */
+  #tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  #tabs button {
+    font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 8px 12px; border: 1px solid #36332f; background: #fff; color: #36332f; cursor: pointer;
+  }
+  #tabs button.active { background: #36332f; color: #fff; }
+
+  /* ── Card ── */
+  .card { border: 1px solid #ddd; background: #fff; }
+  .photo { width: 100%; aspect-ratio: 16 / 9; background: #d9d9d9; display: flex; align-items: center; justify-content: center; color: #888; font-size: 13px; overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .caption { font-size: 11px; font-style: italic; color: #777; padding: 8px 14px; background: #f7f6f2; }
+  .caption b { font-weight: 700; }
+
+  .head { background: #36332f; padding: 14px 16px 12px; border-bottom: 3px solid #c8441f; }
+  .kicker { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #aaa; margin-bottom: 4px; }
+  .name { font-size: 20px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+  .type { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #e0562e; margin-top: 4px; font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; }
+  tr:nth-child(odd)  { background: #fff; }
+  tr:nth-child(even) { background: #f7f6f2; }
+  th, td { text-align: left; padding: 11px 16px; font-size: 14px; border-bottom: 1px solid #eee; }
+  th { width: 34%; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8a867e; font-weight: 700; }
+  td { font-weight: 700; }
+
+  .source { font-size: 11px; font-style: italic; color: #777; padding: 8px 14px; }
+  .source b { font-weight: 700; }
+
+  .empty { padding: 28px 16px; border: 2px dashed #ccc; color: #999; text-align: center; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="tabs"></div>
+  <div id="card-host"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   EDIT THE SHIP DATA HERE
+   - Rows with an empty value are NOT shown.
+   - photo: URL of the photo alone. Leave "" for a grey box.
+   - GMF 140: beam, draft and range not published by Rheinmetall.
+   - Super Frigate: figures from the Tridentis spec sheet; draft is
+     design draft (navigational draft incl. sonar is 22.3 ft);
+     type line blank because the sheet gives no hull designation.
+   ═══════════════════════════════════════════════════════ */
+const SHIPS = [
+  { tab: "Super Frigate", name: "Super Frigate", type: "", photo: "https://news.usni.org/wp-content/uploads/2026/12/PlacematRender.jpeg", caption: "", source: "Tridentis", specs: [["Full load displacement","8,878 tons"],["Length","525 feet"],["Beam","72.8 feet"],["Draft","18.4 feet"],["Top speed","31.5 knots"],["Range","6,000 nautical miles @ 16 knots"],["VLS cells","64 Mk 41"],["Hypersonic missile cells","2 large-missile VLS tubes for 6 Conventional Prompt Strike missiles"],["Primary radar","AN/SPY-7 EASR"],["Crew","200"],["Total accommodation","222"]] },
+  { tab: "GMF 140", name: "GMF 140", type: "FFG", photo: "https://news.usni.org/wp-content/uploads/2026/12/Screenshot-2026-12-03-at-4.45.16-PM.png", caption: "", source: "Rheinmetall", specs: [["Displacement","6,000+ tons"],["Length","459 feet"],["Beam",""],["Draft",""],["Top speed","30 knots"],["Range",""],["VLS cells","64 strike-length Mk 41"],["Hypersonic missile cells",""],["Primary radar","U.S.-sourced"],["Core crew","90"],["Total accommodation","125"]] }
+];
+
+const KICKER = "Vessel Profile";
+
+/* ── Rendering (no need to edit below) ── */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tabsEl = document.getElementById('tabs');
+const host = document.getElementById('card-host');
+
+function render(i) {
+  const s = SHIPS[i];
+  [...tabsEl.children].forEach((b, j) => b.classList.toggle('active', j === i));
+
+  if (!s.name) {
+    host.innerHTML = '<div class="empty">Fill in this ship in the SHIPS list.</div>';
+    return;
+  }
+  const rows = s.specs.filter(([, v]) => v).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  host.innerHTML = `
+    <div class="card">
+      <div class="photo">${s.photo ? `<img src="${esc(s.photo)}" alt="${esc(s.name)}">` : 'Photo goes here'}</div>
+      ${s.caption ? `<div class="caption"><b>Photo:</b> ${esc(s.caption)}</div>` : ''}
+      <div class="head">
+        <div class="kicker">${esc(KICKER)}</div>
+        <div class="name">${esc(s.name)}</div>
+        ${s.type ? `<div class="type">${esc(s.type)}</div>` : ''}
+      </div>
+      <table>${rows}</table>
+      ${s.source ? `<div class="source"><b>Source:</b> ${esc(s.source)}</div>` : ''}
+    </div>`;
+}
+
+SHIPS.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.textContent = s.name || s.tab;
+  b.onclick = () => render(i);
+  tabsEl.appendChild(b);
+});
+render(0);
+
+/* Tell the WordPress page how tall this embed is, so the iframe fits exactly */
+const wrapEl = document.getElementById('wrap');
+function postHeight() {
+  parent.postMessage({ type: 'vessel-card-height', height: wrapEl.offsetHeight + 4 }, '*');
+}
+new ResizeObserver(postHeight).observe(wrapEl);
+window.addEventListener('load', postHeight);
+</script>
+</body>
+</html>
