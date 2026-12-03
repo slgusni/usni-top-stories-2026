@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>USNI News</title>
+<base target="_top">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Montserrat:wght@400&display=swap">
+<link rel="stylesheet" href="timeline.css">
+<style>
+html,body{margin:0;background:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.usni-ts{margin:0}
+</style>
+</head>
+<body class="usni-ts-embed">
+<div class="wrap" id="app"></div>
+<script>
+{
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const app = document.getElementById("app");
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const safeUrl = u => /^https:\/\//.test(u || "") ? u : "";
+
+  function render(stories) {
+    const root = el("div", "usni-ts");
+    const nav = el("nav", "usni-ts-nav"); nav.setAttribute("aria-label", "Months");
+    const navIn = el("div", "usni-ts-navin"); nav.appendChild(navIn);
+    const list = el("ol", "usni-ts-list");
+    const fill = el("li", "usni-ts-fill"); fill.setAttribute("aria-hidden", "true"); list.appendChild(fill);
+    let cur = "";
+    for (const s of stories) {
+      if (!s.title) continue;
+      const ym = s.date.slice(0, 7), m = +s.date.slice(5, 7) - 1, day = +s.date.slice(8, 10);
+      if (ym !== cur) {
+        cur = ym;
+        const a = el("a", null, MONTHS[m].slice(0, 3)); a.href = "#usni-ts-" + ym; a.dataset.k = "usni-ts-" + ym; a.target = "_self"; navIn.appendChild(a);
+        const li = el("li", "usni-ts-month"); li.id = "usni-ts-" + ym; li.appendChild(el("h2", null, MONTHS[m])); list.appendChild(li);
+      }
+      const url = safeUrl(s.url), img = safeUrl(s.image);
+      const li = el("li", "usni-ts-item");
+      const date = el("div", "usni-ts-date"); date.appendChild(el("b", null, String(day))); date.appendChild(el("small", null, MONTHS[m].slice(0, 3)));
+      const dot = el("span", "usni-ts-dot"); dot.setAttribute("aria-hidden", "true");
+      const card = el("article", "usni-ts-card" + (img ? "" : " no-img"));
+      if (img) {
+        const fig = el("a", "usni-ts-fig"); if (url) fig.href = url; fig.tabIndex = -1; fig.setAttribute("aria-hidden", "true");
+        const im = el("img", "usni-ts-img"); im.loading = "lazy"; im.decoding = "async"; im.alt = s.alt || ""; im.src = img;
+        fig.appendChild(im); card.appendChild(fig);
+      }
+      const body = el("div", "usni-ts-body");
+      const h3 = el("h3"); const a = el("a", null, s.title); if (url) a.href = url; h3.appendChild(a); body.appendChild(h3);
+      if (s.paragraph) body.appendChild(el("p", "usni-ts-lede", s.paragraph));
+      card.appendChild(body);
+      li.append(date, dot, card); list.appendChild(li);
+    }
+    root.append(nav, list); app.replaceChildren(root);
+    const js = document.createElement("script"); js.src = "timeline.js"; document.body.appendChild(js);
+  }
+
+  fetch("data.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(render).catch(() => render([]));
+}
+</script>
+</body>
+</html>
